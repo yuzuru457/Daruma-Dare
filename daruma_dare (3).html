@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daruma Dare – Mini Escape Room</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Noto+Serif+JP:wght@400;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red: #9B1B1B;
+      --red-light: #C0392B;
+      --cream: #F5EFE0;
+      --ink: #1A1008;
+      --gold: #C9A84C;
+      --paper: #EDE3CE;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background-color: var(--cream);
+      color: var(--ink);
+      font-family: 'Crimson Pro', Georgia, serif;
+      overflow-x: hidden;
+    }
+
+    /* ── PAPER TEXTURE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.06'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* ── HERO SECTION ── */
+    #home {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Poster as full-bleed background */
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+    .hero-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+    /* dark gradient overlay so text stays readable */
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to bottom,
+          rgba(10,4,2,0.55) 0%,
+          rgba(10,4,2,0.30) 40%,
+          rgba(10,4,2,0.65) 75%,
+          rgba(10,4,2,0.92) 100%);
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+      padding: 7rem 2rem 5rem;
+      text-align: center;
+    }
+
+    /* Logo */
+    .logo-wrap {
+      animation: floatIn 1s ease-out both;
+    }
+    .logo-wrap img {
+      width: 200px;
+      height: 200px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 32px rgba(155,27,27,0.6));
+      transition: transform 0.4s ease;
+    }
+    .logo-wrap img:hover { transform: scale(1.05) rotate(-2deg); }
+
+    /* Business Name */
+    .brand-name {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      animation: floatIn 1s 0.2s ease-out both;
+      text-shadow: 0 4px 24px rgba(0,0,0,0.7);
+    }
+    .brand-name .daruma { color: #fff; }
+    .brand-name .dare   { color: #E8453C; }
+
+    /* Japanese subtitle */
+    .brand-jp {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 1rem;
+      letter-spacing: 0.3em;
+      color: #E8453C;
+      margin-top: -1rem;
+      animation: floatIn 1s 0.3s ease-out both;
+    }
+
+    /* Tagline */
+    .tagline-wrap {
+      position: relative;
+      animation: floatIn 1s 0.4s ease-out both;
+    }
+    .tagline {
+      font-family: 'Crimson Pro', serif;
+      font-style: italic;
+      font-size: clamp(1.2rem, 3vw, 1.75rem);
+      color: rgba(255,255,255,0.9);
+      letter-spacing: 0.06em;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+    }
+    .tagline-line {
+      display: block;
+      width: 60%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(232,69,60,0.8), transparent);
+      margin: 0.6rem auto 0;
+    }
+
+    /* Red wax seal */
+    .seal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #C0392B, #7B0F0F);
+      box-shadow: 0 4px 20px rgba(155,27,27,0.7), inset 0 1px 0 rgba(255,255,255,0.15);
+      font-family: 'Noto Serif JP', serif;
+      font-size: 1.4rem;
+      color: #fff;
+      animation: floatIn 1s 0.5s ease-out both;
+      flex-shrink: 0;
+    }
+
+    /* Objectives */
+    .objectives-wrap {
+      animation: floatIn 1s 0.6s ease-out both;
+      max-width: 560px;
+    }
+    .obj-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: #E8453C;
+      margin-bottom: 1rem;
+    }
+    .obj-card {
+      background: rgba(10,4,2,0.45);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(232,69,60,0.3);
+      border-radius: 2px;
+      padding: 1.8rem 2.2rem;
+      position: relative;
+    }
+    .obj-card::before,
+    .obj-card::after {
+      content: '';
+      position: absolute;
+      width: 14px; height: 14px;
+      border-color: #E8453C;
+      border-style: solid;
+      opacity: 0.7;
+    }
+    .obj-card::before { top: 8px; left: 8px; border-width: 2px 0 0 2px; }
+    .obj-card::after  { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
+
+    .obj-text {
+      font-size: 1.15rem;
+      line-height: 1.8;
+      color: rgba(255,255,255,0.88);
+    }
+
+    /* CTA scroll button */
+    .scroll-cta {
+      animation: floatIn 1s 0.8s ease-out both;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .scroll-cta span {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      color: rgba(255,255,255,0.7);
+    }
+    .scroll-arrow {
+      width: 26px; height: 26px;
+      border-right: 2px solid rgba(232,69,60,0.9);
+      border-bottom: 2px solid rgba(232,69,60,0.9);
+      transform: rotate(45deg);
+      animation: bounce 2s infinite;
+    }
+
+    /* ── ROOMS SECTION ── */
+    #rooms {
+      position: relative;
+      background: linear-gradient(to bottom, #0A0402, #1A0808 60%, var(--ink));
+      padding: 5rem 1.5rem 6rem;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    /* faint torii silhouette pattern */
+    #rooms::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect x='35' y='10' width='10' height='60' fill='%239B1B1B' opacity='0.04'/%3E%3Crect x='20' y='20' width='40' height='6' fill='%239B1B1B' opacity='0.04'/%3E%3Crect x='24' y='26' width='32' height='4' fill='%239B1B1B' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    .rooms-label {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.4em;
+      color: #E8453C;
+      text-align: center;
+      margin-bottom: 0.6rem;
+    }
+
+    .rooms-heading {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 900;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 0.8rem;
+      text-shadow: 0 2px 20px rgba(232,69,60,0.4);
+    }
+    .rooms-heading span { color: #E8453C; }
+
+    .rooms-sub {
+      text-align: center;
+      font-style: italic;
+      color: rgba(255,255,255,0.5);
+      font-size: 1.05rem;
+      margin-bottom: 3.5rem;
+      letter-spacing: 0.04em;
+    }
+
+    .rooms-grid {
+      display: grid;
+      gap: 1.8rem;
+      max-width: 960px;
+      margin: 0 auto;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+
+    .room-card {
+      position: relative;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(232,69,60,0.2);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s;
+    }
+    .room-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 50px rgba(155,27,27,0.4);
+      border-color: rgba(232,69,60,0.6);
+    }
+
+    /* poster image fills top of card */
+    .room-card-img {
+      width: 100%;
+      height: 320px;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      transition: transform 0.5s ease;
+      filter: brightness(0.85) saturate(1.1);
+    }
+    .room-card:hover .room-card-img {
+      transform: scale(1.06);
+      filter: brightness(1) saturate(1.2);
+    }
+
+    /* gradient fade from image into card body */
+    .room-card-fade {
+      position: absolute;
+      left: 0; right: 0;
+      top: 180px;
+      height: 160px;
+      background: linear-gradient(to bottom, transparent, rgba(10,4,2,0.98));
+      pointer-events: none;
+    }
+
+    .room-card-body {
+      position: relative;
+      padding: 1.4rem 1.6rem 1.8rem;
+      background: rgba(10,4,2,0.96);
+    }
+
+    .room-card-tag {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      color: #E8453C;
+      margin-bottom: 0.4rem;
+    }
+
+    .room-card-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.15rem;
+      color: #fff;
+      margin-bottom: 0.7rem;
+      line-height: 1.3;
+    }
+
+    .room-card-desc {
+      font-size: 0.95rem;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.7;
+      margin-bottom: 1.2rem;
+    }
+
+    .room-card-meta {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .room-meta-pill {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      color: rgba(255,255,255,0.5);
+      border: 1px solid rgba(232,69,60,0.25);
+      padding: 0.25rem 0.7rem;
+    }
+
+    /* glow accent on hover */
+    .room-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 0 1px rgba(232,69,60,0);
+      transition: box-shadow 0.35s;
+      pointer-events: none;
+    }
+    .room-card:hover::after {
+      box-shadow: inset 0 0 30px rgba(232,69,60,0.08);
+    }
+
+    /* ── DIVIDER ── */
+    .section-divider {
+      position: relative;
+      height: 60px;
+      background: linear-gradient(to bottom, var(--cream), var(--paper));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      overflow: hidden;
+    }
+    .divider-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(155,27,27,0.4), transparent);
+    }
+    .divider-kanji {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 1.2rem;
+      color: var(--red);
+      opacity: 0.6;
+    }
+
+    /* ── PRICING SECTION ── */
+    #pricing {
+      position: relative;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(155,27,27,0.06) 0%, transparent 60%),
+        var(--paper);
+      padding: 5rem 1.5rem 6rem;
+      z-index: 1;
+    }
+
+    .pricing-header {
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+    .pricing-header h2 {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 900;
+      color: var(--ink);
+      margin-bottom: 0.8rem;
+    }
+    .pricing-header h2 span { color: var(--red); }
+    .pricing-header p {
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--ink);
+      opacity: 0.65;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .cards-grid {
+      display: grid;
+      gap: 1.5rem;
+      max-width: 1000px;
+      margin: 0 auto 3.5rem;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    }
+
+    .price-card {
+      background: rgba(255,255,255,0.7);
+      border: 1px solid rgba(155,27,27,0.15);
+      border-radius: 2px;
+      padding: 2rem 1.8rem;
+      text-align: center;
+      position: relative;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      overflow: hidden;
+    }
+    .price-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--red), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .price-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(155,27,27,0.15); }
+    .price-card:hover::before { opacity: 1; }
+
+    .price-card.featured {
+      border-color: var(--red);
+      background: rgba(255,255,255,0.9);
+    }
+    .price-card.featured::after {
+      content: '人気';
+      position: absolute;
+      top: 12px; right: -22px;
+      background: var(--red);
+      color: #fff;
+      font-family: 'Noto Serif JP', serif;
+      font-size: 0.7rem;
+      padding: 4px 30px;
+      transform: rotate(45deg);
+    }
+
+    .card-icon { font-size: 2rem; margin-bottom: 0.8rem; }
+    .card-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1rem;
+      letter-spacing: 0.05em;
+      color: var(--ink);
+      margin-bottom: 1.2rem;
+    }
+    .price-main {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 2.4rem;
+      font-weight: 900;
+      color: var(--red);
+      line-height: 1;
+    }
+    .price-unit {
+      font-family: 'Crimson Pro', serif;
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: var(--ink);
+      opacity: 0.6;
+    }
+    .card-sub { font-style: italic; font-size: 0.9rem; color: var(--ink); opacity: 0.55; margin: 0.5rem 0 1.2rem; }
+
+    .card-list { list-style: none; text-align: left; margin-bottom: 1.5rem; }
+    .card-list li {
+      padding: 0.45rem 0;
+      font-size: 1rem;
+      color: var(--ink);
+      opacity: 0.8;
+      border-bottom: 1px solid rgba(155,27,27,0.08);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .card-list li::before { content: '⛩'; font-size: 0.75rem; opacity: 0.5; }
+
+    .btn-book {
+      display: inline-block;
+      background: var(--red);
+      color: #fff;
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      padding: 0.7rem 2rem;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s;
+    }
+    .btn-book::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.15);
+      transform: translateX(-100%);
+      transition: transform 0.3s;
+    }
+    .btn-book:hover { background: #7B0F0F; }
+    .btn-book:hover::after { transform: translateX(0); }
+
+    /* Add-ons & Rewards */
+    .extras-grid {
+      display: grid;
+      gap: 2rem;
+      max-width: 860px;
+      margin: 0 auto;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    }
+    .extras-box {
+      background: rgba(255,255,255,0.5);
+      border: 1px solid rgba(155,27,27,0.12);
+      padding: 1.8rem 2rem;
+      position: relative;
+    }
+    .extras-box h4 {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      color: var(--red);
+      margin-bottom: 1.2rem;
+    }
+    .extras-box ul { list-style: none; }
+    .extras-box li {
+      padding: 0.4rem 0;
+      font-size: 1rem;
+      color: var(--ink);
+      opacity: 0.8;
+      border-bottom: 1px dashed rgba(155,27,27,0.15);
+    }
+    .extras-box li:last-child { border-bottom: none; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes floatIn {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bounce {
+      0%, 100% { transform: rotate(45deg) translateY(0); }
+      50%       { transform: rotate(45deg) translateY(6px); }
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2.5rem;
+      background: rgba(245,239,224,0.85);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(155,27,27,0.12);
+    }
+    .nav-brand {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.1em;
+      color: var(--ink);
+    }
+    .nav-brand span { color: var(--red); }
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-links a {
+      font-family: 'Crimson Pro', serif;
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      opacity: 0.7;
+      text-decoration: none;
+      transition: opacity 0.2s, color 0.2s;
+    }
+    .nav-links a:hover { opacity: 1; color: var(--red); }
+
+    /* ── ABOUT SECTION ── */
+    #about {
+      position: relative;
+      background:
+        radial-gradient(ellipse at 80% 50%, rgba(155,27,27,0.07) 0%, transparent 55%),
+        var(--cream);
+      padding: 6rem 1.5rem;
+      z-index: 1;
+    }
+
+    .about-label {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.4em;
+      color: var(--red);
+      text-align: center;
+      margin-bottom: 0.6rem;
+    }
+
+    .about-heading {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 900;
+      color: var(--ink);
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+    .about-heading span { color: var(--red); }
+
+    .about-grid {
+      display: grid;
+      gap: 2rem;
+      max-width: 900px;
+      margin: 0 auto;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    }
+
+    .about-card {
+      background: rgba(255,255,255,0.6);
+      border: 1px solid rgba(155,27,27,0.15);
+      padding: 2.5rem 2.2rem;
+      position: relative;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .about-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 14px 36px rgba(155,27,27,0.12);
+    }
+    .about-card::before,
+    .about-card::after {
+      content: '';
+      position: absolute;
+      width: 16px; height: 16px;
+      border-color: var(--red);
+      border-style: solid;
+      opacity: 0.5;
+    }
+    .about-card::before { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+    .about-card::after  { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+
+    .about-card-type {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.35em;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .about-card-type::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(155,27,27,0.25);
+    }
+
+    .about-card-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 1.2rem;
+      line-height: 1.2;
+    }
+    .about-card-title span { color: var(--red); }
+
+    .about-card-text {
+      font-size: 1.1rem;
+      line-height: 1.85;
+      color: var(--ink);
+      opacity: 0.78;
+    }
+    .about-card-text em { font-style: italic; color: var(--red); opacity: 1; }
+
+    /* ── CONTACT SECTION ── */
+    #contact {
+      position: relative;
+      background:
+        radial-gradient(ellipse at 20% 60%, rgba(155,27,27,0.08) 0%, transparent 55%),
+        var(--paper);
+      padding: 6rem 1.5rem;
+      z-index: 1;
+    }
+
+    .contact-label {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.4em;
+      color: var(--red);
+      text-align: center;
+      margin-bottom: 0.6rem;
+    }
+
+    .contact-heading {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 900;
+      color: var(--ink);
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+    .contact-heading span { color: var(--red); }
+
+    .contact-layout {
+      display: grid;
+      gap: 2.5rem;
+      max-width: 960px;
+      margin: 0 auto;
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+    @media (max-width: 680px) {
+      .contact-layout { grid-template-columns: 1fr; }
+    }
+
+    /* Location image box */
+    .contact-image-box {
+      position: relative;
+      border: 1px solid rgba(155,27,27,0.2);
+      overflow: hidden;
+      background: rgba(255,255,255,0.4);
+    }
+    .contact-image-box::before,
+    .contact-image-box::after {
+      content: '';
+      position: absolute;
+      width: 18px; height: 18px;
+      border-color: var(--red);
+      border-style: solid;
+      opacity: 0.5;
+      z-index: 2;
+    }
+    .contact-image-box::before { top: 8px; left: 8px; border-width: 2px 0 0 2px; }
+    .contact-image-box::after  { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
+
+    .contact-image-box img {
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+    .contact-image-box:hover img { transform: scale(1.03); }
+
+    .contact-image-placeholder {
+      width: 100%;
+      height: 280px;
+      background: rgba(155,27,27,0.05);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      color: var(--red);
+      opacity: 0.5;
+    }
+    .contact-image-placeholder span:first-child { font-size: 2.5rem; }
+    .contact-image-placeholder span:last-child {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+    }
+
+    .contact-img-caption {
+      padding: 0.7rem 1rem;
+      font-family: 'Noto Serif JP', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      color: var(--ink);
+      opacity: 0.55;
+      text-align: center;
+      border-top: 1px dashed rgba(155,27,27,0.15);
+    }
+
+    /* Info box */
+    .contact-info {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .contact-item {
+      background: rgba(255,255,255,0.6);
+      border: 1px solid rgba(155,27,27,0.13);
+      padding: 1.4rem 1.6rem;
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .contact-item:hover {
+      transform: translateX(4px);
+      box-shadow: -3px 0 0 var(--red), 0 6px 20px rgba(155,27,27,0.1);
+    }
+
+    .contact-item-icon {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    .contact-item-label {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      color: var(--red);
+      margin-bottom: 0.3rem;
+    }
+
+    .contact-item-value {
+      font-size: 1.1rem;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .contact-item-value a {
+      color: var(--ink);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .contact-item-value a:hover { color: var(--red); }
+
+    /* ── NAV BOOK NOW BUTTON ── */
+    .nav-book {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      color: #fff !important;
+      background: var(--red);
+      opacity: 1 !important;
+      padding: 0.5rem 1.2rem;
+      text-decoration: none;
+      transition: background 0.25s !important;
+    }
+    .nav-book:hover { background: #7B0F0F !important; color: #fff !important; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--ink);
+      color: var(--cream);
+      text-align: center;
+      padding: 2rem;
+      font-family: 'Noto Serif JP', serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      opacity: 0.9;
+    }
+    footer span { color: var(--red); }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-brand">DARUMA <span>DARE</span></div>
+    <div class="nav-links">
+      <a href="#home">Home</a>
+      <a href="#rooms">Rooms</a>
+      <a href="#about">About</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#contact">Contact</a>
+      <a href="#pricing" class="nav-book">Book Now</a>
+    </div>
+  </nav>
+
+  <!-- ══════════════ HOME ══════════════ -->
+  <section id="home">
+
+    <!-- Full-bleed poster background -->
+    <div class="hero-bg">
+      <img src="/mnt/user-data/uploads/1774587255832_mmel_poster.png" alt="Daruma Dare Escape Challenge Poster">
+    </div>
+    <div class="hero-inner">
+
+      <!-- Logo -->
+      <div class="logo-wrap">
+        <img src="/mnt/user-data/uploads/1774578849911_image.png" alt="Daruma Dare Logo">
+      </div>
+
+      <!-- Business Name -->
+      <div>
+        <h1 class="brand-name">
+          <span class="daruma">DARUMA</span><br>
+          <span class="dare">DARE</span>
+        </h1>
+        <p class="brand-jp">だるまの挑戦 · Mini Escape Room</p>
+      </div>
+
+      <!-- Tagline -->
+      <div class="tagline-wrap">
+        <p class="tagline">Think Sharp. Escape Smart.</p>
+        <span class="tagline-line"></span>
+      </div>
+
+      <!-- Seal -->
+      <div class="seal">鍵</div>
+
+      <!-- Objectives -->
+      <div class="objectives-wrap">
+        <p class="obj-title">— Our Mission —</p>
+        <div class="obj-card">
+          <p class="obj-text">
+            Design games and activities that encourage
+            <strong>collaboration</strong>, friendly <strong>competition</strong>,
+            and truly <strong>memorable experiences</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Scroll CTA -->
+      <a class="scroll-cta" href="#pricing">
+        <span>View Pricing</span>
+        <div class="scroll-arrow"></div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- DIVIDER (home → rooms): seamless dark blend, no visible divider bar -->
+  <div style="height:0;overflow:hidden;"></div>
+
+  <!-- ══════════════ ROOMS ══════════════ -->
+  <section id="rooms">
+    <p class="rooms-label">— The Challenge Awaits —</p>
+    <h2 class="rooms-heading">Enter the <span>Escape Room</span></h2>
+    <p class="rooms-sub">Each room is a world of its own. Dare to conquer them all.</p>
+
+    <div class="rooms-grid">
+
+      <!-- Room 1 -->
+      <div class="room-card">
+        <img class="room-card-img"
+             src="/mnt/user-data/uploads/1774587255832_mmel_poster.png"
+             alt="Daruma Dare – An Escape Challenge">
+        <div class="room-card-fade"></div>
+        <div class="room-card-body">
+          <p class="room-card-tag">部屋一 · Room 1</p>
+          <h3 class="room-card-title">Daruma Dare — An Escape Challenge</h3>
+          <p class="room-card-desc">
+            Face the wrath of the Daruma. Decode ancient puzzles, unlock hidden secrets,
+            and race against the clock before the spirit claims you.
+          </p>
+          <div class="room-card-meta">
+            <span class="room-meta-pill">⏱ 20–30 min</span>
+            <span class="room-meta-pill">👥 2–7 players</span>
+            <span class="room-meta-pill">🧩 Puzzle · Logic</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Room 2 — placeholder for future room -->
+      <div class="room-card" style="display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:420px;border-style:dashed;">
+        <div style="text-align:center;padding:2rem;">
+          <div style="font-size:3rem;margin-bottom:1rem;opacity:0.3;">⛩</div>
+          <p class="room-card-tag" style="text-align:center;">近日公開</p>
+          <h3 class="room-card-title" style="color:rgba(255,255,255,0.3);">Coming Soon</h3>
+          <p class="room-card-desc" style="color:rgba(255,255,255,0.2);">
+            A new challenge is being prepared for the worthy.<br>Stay sharp.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- DIVIDER rooms → about -->
+  <div class="section-divider" style="background:linear-gradient(to bottom,#1A0808,var(--cream));">
+    <div class="divider-line"></div>
+    <span class="divider-kanji">使命</span>
+    <div class="divider-line"></div>
+  </div>
+
+  <!-- ══════════════ ABOUT ══════════════ -->
+  <section id="about">
+    <p class="about-label">— Who We Are —</p>
+    <h2 class="about-heading">Our <span>Mission</span> & Vision</h2>
+
+    <div class="about-grid">
+
+      <!-- Mission -->
+      <div class="about-card">
+        <p class="about-card-type">使命 · Mission</p>
+        <h3 class="about-card-title"><span>M</span>ission</h3>
+        <p class="about-card-text">
+          We are committed to delivering high-quality,
+          <em>immersive fun</em> in every game.
+          Through unique challenges, we inspire our players
+          to explore their limits, create lasting memories,
+          and <em>compete with a sharp mind</em>.
+        </p>
+      </div>
+
+      <!-- Vision -->
+      <div class="about-card">
+        <p class="about-card-type">ビジョン · Vision</p>
+        <h3 class="about-card-title"><span>V</span>ision</h3>
+        <p class="about-card-text">
+          To be the leading destination for <em>mystery-seekers</em> and
+          <em>problem-solvers</em>, recognized for our commitment to
+          'Sharp Thinking' and <em>innovative game design</em> that turns
+          every challenge into a victory for the spirit.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- DIVIDER -->
+  <div class="section-divider">
+    <div class="divider-line"></div>
+    <span class="divider-kanji">料金</span>
+    <div class="divider-line"></div>
+  </div>
+
+  <!-- ══════════════ PRICING ══════════════ -->
+  <section id="pricing">
+    <div class="pricing-header">
+      <h2>🎟 <span>Daruma Dare</span> Pricing</h2>
+      <p>Dare to face the Daruma! Choose your package and enjoy a 20–30 min immersive adventure in Tagaytay.</p>
+    </div>
+
+    <div class="cards-grid">
+
+      <!-- Solo / Duo -->
+      <div class="price-card">
+        <div class="card-icon">👤</div>
+        <h3 class="card-title">Solo / Duo</h3>
+        <p class="price-main">₱249 <span class="price-unit">/ person</span></p>
+        <p class="card-sub">Perfect for 2 players</p>
+        <button class="btn-book">Book Now</button>
+      </div>
+
+      <!-- Group Rates (featured) -->
+      <div class="price-card featured">
+        <div class="card-icon">👥</div>
+        <h3 class="card-title">Group Rates</h3>
+        <ul class="card-list">
+          <li>3–4 Players: ₱199 / person</li>
+          <li>5–6 Players: ₱179 / person</li>
+          <li>7+ Players: ₱159 / person</li>
+        </ul>
+        <button class="btn-book">Book Now</button>
+      </div>
+
+      <!-- Bundles -->
+      <div class="price-card">
+        <div class="card-icon">🎁</div>
+        <h3 class="card-title">Bundles & Promos</h3>
+        <ul class="card-list">
+          <li>Couple Challenge: ₱450 / 2 players + 1 retry</li>
+          <li>Barkada Bundle: ₱999 / 5 players (Save ₱100!)</li>
+        </ul>
+        <button class="btn-book">Book Now</button>
+      </div>
+
+    </div>
+
+    <!-- Extras -->
+    <div class="extras-grid">
+      <div class="extras-box">
+        <h4>⛩ Optional Add-Ons</h4>
+        <ul>
+          <li>🎟 Retry Pass (Room 1) — ₱100</li>
+          <li>📸 Photo + Certificate Print — ₱80</li>
+          <li>🏆 "Kami-sama" Sash Upgrade — ₱50</li>
+        </ul>
+      </div>
+      <div class="extras-box">
+        <h4>🌸 Rewards Included</h4>
+        <ul>
+          <li>🌸 Origami Crane (FREE)</li>
+          <li>📜 Mini Certificate with Red Seal</li>
+          <li>🎖 Winner → Divine Champion</li>
+          <li>🎖 Others → Brave Warrior</li>
+        </ul>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- DIVIDER -->
+  <div class="section-divider">
+    <div class="divider-line"></div>
+    <span class="divider-kanji">連絡</span>
+    <div class="divider-line"></div>
+  </div>
+
+  <!-- ══════════════ CONTACT ══════════════ -->
+  <section id="contact">
+    <p class="contact-label">— Find Us —</p>
+    <h2 class="contact-heading">Visit & <span>Contact</span></h2>
+
+    <div class="contact-layout">
+
+      <!-- Location Image -->
+      <div class="contact-image-box">
+        <!--
+          ┌─────────────────────────────────────────────────┐
+          │  REPLACE THIS COMMENT WITH YOUR <img> TAG:      │
+          │                                                 │
+          │  <img src="your-location-photo.jpg"             │
+          │       alt="Daruma Dare Location">               │
+          │                                                 │
+          │  Recommended size: 800×560px or wider           │
+          └─────────────────────────────────────────────────┘
+        -->
+        <div class="contact-image-placeholder">
+          <span>📍</span>
+          <span>Place Location Photo Here</span>
+        </div>
+        <p class="contact-img-caption">Daruma Dare · Tagaytay</p>
+      </div>
+
+      <!-- Contact Info -->
+      <div class="contact-info">
+
+        <div class="contact-item">
+          <div class="contact-item-icon">📍</div>
+          <div>
+            <p class="contact-item-label">Address</p>
+            <p class="contact-item-value">
+              Akle Street, Kaybagal South,<br>
+              Tagaytay City, Cavite
+            </p>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-item-icon">📞</div>
+          <div>
+            <p class="contact-item-label">Phone / Viber</p>
+            <p class="contact-item-value">
+              <a href="tel:+639123456789">0912 345 6789</a>
+            </p>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-item-icon">🕐</div>
+          <div>
+            <p class="contact-item-label">Hours</p>
+            <p class="contact-item-value">
+              Open Daily · 10:00 AM – 8:00 PM
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2025 <span>Daruma Dare</span> · Mini Escape Room · Tagaytay, Philippines</p>
+  </footer>
+
+</body>
+</html>
